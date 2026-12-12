@@ -2,8 +2,18 @@
 <?php
 declare(strict_types=1);
 
+/*
+|--------------------------------------------------------------------------
+| CONFIGURACIÓN DE SESIONES
+|--------------------------------------------------------------------------
+*/
+
 if (session_status() !== PHP_SESSION_ACTIVE) {
-    $https = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off');
+
+    $https = (
+        !empty($_SERVER['HTTPS']) &&
+        $_SERVER['HTTPS'] !== 'off'
+    );
 
     session_set_cookie_params([
         'lifetime' => 0,
@@ -16,11 +26,24 @@ if (session_status() !== PHP_SESSION_ACTIVE) {
     session_start();
 }
 
+/*
+|--------------------------------------------------------------------------
+| CABECERAS DE SEGURIDAD
+|--------------------------------------------------------------------------
+*/
+
 header('X-Content-Type-Options: nosniff');
 header('X-Frame-Options: SAMEORIGIN');
 header('Referrer-Policy: strict-origin-when-cross-origin');
 
-function db(): PDO {
+/*
+|--------------------------------------------------------------------------
+| CONEXIÓN A BASE DE DATOS MYSQL
+|--------------------------------------------------------------------------
+*/
+
+function db(): PDO
+{
     static $pdo = null;
 
     if ($pdo instanceof PDO) {
@@ -40,16 +63,28 @@ function db(): PDO {
            ';dbname=' . $c['name'] .
            ';charset=' . ($c['charset'] ?? 'utf8mb4');
 
-    $pdo = new PDO($dsn, $c['user'], $c['pass'], [
-        PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
-        PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
-        PDO::ATTR_EMULATE_PREPARES => false
-    ]);
+    $pdo = new PDO(
+        $dsn,
+        $c['user'],
+        $c['pass'],
+        [
+            PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+            PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+            PDO::ATTR_EMULATE_PREPARES => false
+        ]
+    );
 
     return $pdo;
 }
 
-function e(?string $v): string {
+/*
+|--------------------------------------------------------------------------
+| ESCAPAR SALIDAS HTML
+|--------------------------------------------------------------------------
+*/
+
+function e(?string $v): string
+{
     return htmlspecialchars(
         (string)$v,
         ENT_QUOTES | ENT_SUBSTITUTE,
@@ -57,7 +92,14 @@ function e(?string $v): string {
     );
 }
 
-function csrf_token(): string {
+/*
+|--------------------------------------------------------------------------
+| PROTECCIÓN CSRF
+|--------------------------------------------------------------------------
+*/
+
+function csrf_token(): string
+{
     if (empty($_SESSION['csrf'])) {
         $_SESSION['csrf'] = bin2hex(random_bytes(32));
     }
@@ -65,28 +107,49 @@ function csrf_token(): string {
     return $_SESSION['csrf'];
 }
 
-function verify_csrf(): void {
-    if (!hash_equals(
-        $_SESSION['csrf'] ?? '',
-        $_POST['csrf'] ?? ''
-    )) {
+function verify_csrf(): void
+{
+    $sessionToken = $_SESSION['csrf'] ?? '';
+    $postToken = $_POST['csrf'] ?? '';
+
+    if (
+        !is_string($sessionToken) ||
+        !is_string($postToken) ||
+        $sessionToken === '' ||
+        !hash_equals($sessionToken, $postToken)
+    ) {
         http_response_code(419);
         exit('Solicitud expirada. Recargue la página e inténtelo nuevamente.');
     }
 }
 
-function current_user(): ?array {
+/*
+|--------------------------------------------------------------------------
+| USUARIO ACTUAL
+|--------------------------------------------------------------------------
+*/
+
+function current_user(): ?array
+{
     return $_SESSION['user'] ?? null;
 }
 
-function require_login(): void {
+/*
+|--------------------------------------------------------------------------
+| CONTROL DE ACCESO
+|--------------------------------------------------------------------------
+*/
+
+function require_login(): void
+{
     if (!current_user()) {
         header('Location: /login.php');
         exit;
     }
 }
 
-function require_admin(): void {
+function require_admin(): void
+{
     require_login();
 
     if ((current_user()['role'] ?? '') !== 'admin') {
@@ -95,7 +158,14 @@ function require_admin(): void {
     }
 }
 
-function login_user(array $u): void {
+/*
+|--------------------------------------------------------------------------
+| INICIAR SESIÓN DE USUARIO
+|--------------------------------------------------------------------------
+*/
+
+function login_user(array $u): void
+{
     session_regenerate_id(true);
 
     $_SESSION['user'] = [
@@ -106,15 +176,21 @@ function login_user(array $u): void {
     ];
 }
 
-/**
- * Registra intentos de inicio de sesión.
- * Nunca almacena contraseñas.
- */
+/*
+|--------------------------------------------------------------------------
+| REGISTRO DE ACCESOS
+|--------------------------------------------------------------------------
+| Registra accesos exitosos y fallidos.
+| Nunca almacena contraseñas.
+|--------------------------------------------------------------------------
+*/
+
 function register_login_attempt(
     string $username,
     string $status,
     ?int $userId = null
 ): void {
+
     if (!in_array($status, ['success', 'failed'], true)) {
         throw new InvalidArgumentException('Estado de acceso inválido.');
     }
@@ -122,13 +198,18 @@ function register_login_attempt(
     $ip = $_SERVER['REMOTE_ADDR'] ?? null;
     $userAgent = $_SERVER['HTTP_USER_AGENT'] ?? null;
 
-    if ($ip !== null && filter_var($ip, FILTER_VALIDATE_IP) === false) {
+    if (
+        $ip !== null &&
+        filter_var($ip, FILTER_VALIDATE_IP) === false
+    ) {
         $ip = null;
     }
 
-    $username = mb_substr($username, 0, 190);
+    // Limitar longitud sin depender de mbstring.
+    $username = substr($username, 0, 190);
+
     $userAgent = $userAgent !== null
-        ? mb_substr($userAgent, 0, 500)
+        ? substr($userAgent, 0, 500)
         : null;
 
     $stmt = db()->prepare(
@@ -146,10 +227,18 @@ function register_login_attempt(
     ]);
 }
 
-function logout_user(): void {
+/*
+|--------------------------------------------------------------------------
+| CERRAR SESIÓN
+|--------------------------------------------------------------------------
+*/
+
+function logout_user(): void
+{
     $_SESSION = [];
 
     if (ini_get('session.use_cookies')) {
+
         $p = session_get_cookie_params();
 
         setcookie(
