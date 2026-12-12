@@ -1288,7 +1288,7 @@ pdf.text("C.I. " + (cedula || ""), xClienteFirma + anchoClienteFirma / 2, yLinea
         */
 
         pdf.text(
-            "Quito - Ecuador",
+            "S. Zambrano — Firma Autorizada",
             15,
             pageHeight - 6
         );
