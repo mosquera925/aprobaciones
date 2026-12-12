@@ -659,7 +659,7 @@ async function generarPDF(accion = "descargar"){
     pdf.setFontSize(9);
 
     pdf.text(
-        " S. Zambrano, Firma Autorizada, " +
+        "Quito, Ecuador, " +
         fechaCompleta,
         15,
         y
