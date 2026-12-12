@@ -1,0 +1,12 @@
+Options -Indexes
+DirectoryIndex login.php
+<FilesMatch "^(\.env|composer\.(json|lock)|README.*|LEEME_.*|.*\.sql|.*\.sqlite|.*\.db|.*\.key)$">
+  Require all denied
+</FilesMatch>
+<IfModule mod_rewrite.c>
+RewriteEngine On
+RewriteRule ^config/ - [F,L]
+RewriteRule ^database/ - [F,L]
+RewriteRule ^includes/ - [F,L]
+RewriteRule ^(login|setup|change-password|logout|users|index|rogsi)\.html$ - [F,L]
+</IfModule>

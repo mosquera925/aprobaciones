@@ -1,0 +1,19 @@
+DESCARGA UNIFICADA DE DOCUMENTOS PDF
+
+Los módulos que generan PDF utilizan ahora el mismo mecanismo de descarga directa:
+- Carta de preaprobación.
+- Informe de evaluación SCORE 360.
+- Tabla de amortización del simulador.
+- Documento de entrega.
+
+La descarga se realiza mediante un archivo PDF generado en el navegador y el mecanismo común downloadPdfBlob(). Ya no se utiliza window.print() ni se depende del cuadro de impresión del navegador para estos cuatro PDF.
+
+Los nombres de archivo incluyen los datos disponibles y la fecha. Los informes SCORE 360 y la carta incluyen nombre y cédula; la amortización identifica monto, plazo y fecha; el documento de entrega identifica nombre, cédula y fecha.
+
+REQUISITO DE SEGURIDAD
+En el alojamiento público, abrir el sistema mediante HTTPS. No desactivar la protección de descargas del navegador. El sistema comprueba el contexto seguro y el tipo/tamaño del PDF antes de iniciar la descarga.
+
+IMPORTANTE AL ACTUALIZAR
+Conserve los archivos existentes storage/auth.sqlite y storage/recovery.key. No los sobrescriba con copias vacías.
+
+La validación realizada es estática (sintaxis JavaScript/PHP e integridad ZIP); las descargas deben probarse también desde el dominio HTTPS del alojamiento.
