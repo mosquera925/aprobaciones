@@ -196,7 +196,7 @@ Detalle Financiero
 </div>
 </div>
 
-<script src="assets/js/rogsi.js?v=6"></script>
+<script src="assets/js/rogsi.js?v=7"></script>
     
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 </body>

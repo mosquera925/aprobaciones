@@ -222,36 +222,7 @@ async function generarPDF(accion = "descargar"){
     const ciudadEmision = seleccionCiudad.value;
 
 
-    // Seleccionar ciudad de emisión de la carta
-    const seleccionCiudad = await Swal.fire({
-        title: "Ciudad de emisión",
-        text: "Seleccione la ciudad desde donde se genera el documento.",
-        input: "select",
-        inputOptions: {
-            Quito: "Quito",
-            Cuenca: "Cuenca"
-        },
-        inputPlaceholder: "Seleccione Quito o Cuenca",
-        showCancelButton: true,
-        confirmButtonText: "Continuar",
-        cancelButtonText: "Cancelar",
-        confirmButtonColor: "#8f342b",
-        cancelButtonColor: "#66736a",
-        background: "#fffaf0",
-        color: "#392e27",
-        inputValidator: valor => {
-            if (!valor) {
-                return "Debe seleccionar Quito o Cuenca.";
-            }
-        }
-    });
 
-    if (!seleccionCiudad.isConfirmed) {
-        if (ventanaVista) ventanaVista.close();
-        return;
-    }
-
-    const ciudadEmision = seleccionCiudad.value;
 
     // Cargar generador PDF
     let jsPDF;
@@ -269,20 +240,7 @@ async function generarPDF(accion = "descargar"){
         });
         return;
     }
-
-
-    let jsPDF;
-    try {
-        jsPDF = await window.loadJsPDF();
-    } catch (error) {
-        if (ventanaVista) ventanaVista.close();
-        Swal.fire({icon:"error",title:"No se pudo cargar el generador PDF",text:error.message,confirmButtonColor:"#8f342b",background:"#fffaf0",color:"#392e27"});
-        return;
-    }
-
-
-
-    const pdf = new jsPDF({
+const pdf = new jsPDF({
         orientation: "portrait",
         unit: "mm",
         format: "a4"
@@ -743,8 +701,7 @@ async function generarPDF(accion = "descargar"){
     pdf.setFontSize(9);
 
     pdf.text(
-        "Quito, Ecuador, " +
-        fechaCompleta,
+        ciudadEmision + ", Ecuador, " + fechaCompleta,
         15,
         y
     );
