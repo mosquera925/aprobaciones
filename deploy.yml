@@ -1,4 +1,4 @@
-
+```yaml
 name: Desplegar Aprobaciones en InfinityFree
 
 on:
@@ -9,14 +9,13 @@ on:
 
 jobs:
   deploy:
-    name: Publicar aplicación
     runs-on: ubuntu-latest
 
     steps:
       - name: Descargar repositorio
         uses: actions/checkout@v4
 
-      - name: Preparar conexión MySQL
+      - name: Generar configuracion MySQL
         env:
           DB_HOST: ${{ secrets.DB_HOST }}
           DB_NAME: ${{ secrets.DB_NAME }}
@@ -27,7 +26,7 @@ jobs:
           import os
           from pathlib import Path
 
-          config = {
+          values = {
               "host": os.environ["DB_HOST"],
               "name": os.environ["DB_NAME"],
               "user": os.environ["DB_USER"],
@@ -35,22 +34,28 @@ jobs:
               "charset": "utf8mb4"
           }
 
+          def quote(v):
+              return "'" + v.replace("\\", "\\\\").replace("'", "\\'") + "'"
+
           content = "<?php\nreturn [\n"
-          for key, value in config.items():
-              content += f"    {key!r} => {value!r},\n"
+          for key, value in values.items():
+              content += f"    '{key}' => {quote(value)},\n"
           content += "];\n"
 
           Path("config/database.php").write_text(content)
           PY
 
-      - name: Subir archivos por FTP
+      - name: Desplegar por FTP
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5
         with:
           server: ${{ secrets.FTP_SERVER }}
           username: ${{ secrets.FTP_USERNAME }}
           password: ${{ secrets.FTP_PASSWORD }}
-          server-dir: /htdocs/
+          server-dir: /aprobaciones.free.nf/htdocs/
           exclude: |
             **/.git*
             **/.github/**
             **/README.md
+            **/database/schema.sql
+            **/config/database.example.php
+```
