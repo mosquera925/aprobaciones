@@ -1,5 +1,0 @@
-/* Sistema visual común: azul institucional y blanco, inspirado en portales públicos ecuatorianos. */
-:root{--app-blue:#0756a5;--app-blue-dark:#063d79;--app-blue-light:#eaf3fc;--app-ink:#24364b;--app-muted:#64748b;--app-line:#d7e2ef;--app-bg:#f3f7fc;--app-white:#fff;--app-radius:8px}
-html{scroll-behavior:smooth}*{scrollbar-color:#b7cce3 #f4f8fc}button,input,select,textarea{font:inherit}button{cursor:pointer}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #0756a533;outline-offset:2px}
-body{color:var(--app-ink)}input,select,textarea{border-color:#cbd8e7}input:focus,select:focus,textarea:focus{border-color:var(--app-blue)!important;box-shadow:0 0 0 3px #0756a51a!important;outline:none}button,.btn{transition:background-color .15s,border-color .15s,transform .15s}
-@media(max-width:600px){body{max-width:100%;overflow-x:hidden}img,canvas,svg{max-width:100%}}

@@ -1,3 +1,0 @@
-MODULO DOCUMENTO DE ENTREGA
-Coloque aquí el archivo HTML completo del generador de Documento de Entrega con el nombre index.php.
-Este módulo se abrirá dentro del panel central del Centro de Gestión.
