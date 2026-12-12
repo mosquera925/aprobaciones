@@ -1,5 +1,5 @@
-```yaml
-name: Desplegar Aprobaciones en InfinityFree
+
+name:
 
 on:
   push:
@@ -51,11 +51,10 @@ jobs:
           server: ${{ secrets.FTP_SERVER }}
           username: ${{ secrets.FTP_USERNAME }}
           password: ${{ secrets.FTP_PASSWORD }}
-          server-dir: /aprobaciones.free.nf/htdocs/
+          server-dir: "/aprobaciones.free.nf/htdocs/"
           exclude: |
             **/.git*
             **/.github/**
             **/README.md
             **/database/schema.sql
             **/config/database.example.php
-```
