@@ -29,7 +29,7 @@ require_login();
 </head>
 <body>
     <div class="mensaje">
-        <h1>CREDIT 360 ECUADOR</h1>
+        <h1>vacio</h1>
         <p>Módulo vacío.</p>
     </div>
 </body>
