@@ -22,7 +22,6 @@
   <button data-module="entregas"><span class="ico"></span>Documento de entrega</button>
   <button data-module="citas"><span class="ico"></span>Citas</button>
  </nav>
- <div class="sidebar-foot">CENTRO DE GESTIÓN<br>Plataforma PHP · MySQL</div>
 </aside>
 <main class="main">
  <header class="topbar"><div style="display:flex;align-items:center;gap:12px"><button class="mobile-toggle" id="mobileToggle" aria-label="Abrir menú">☰</button><h1 id="pageTitle">Panel de inicio</h1></div><div class="topbar-right"><span class="user-name"><?=e(current_user()['full_name'])?> · <?=e(current_user()['role'])?></span><div class="avatar"><?=e(strtoupper(substr(current_user()['full_name'],0,1)))?></div><?php if(current_user()['role']==='admin'): ?><a class="logout" href="/users.php">Administrar usuarios</a><?php endif; ?><a class="logout" href="/logout.php">Cerrar sesión</a></div></header>
