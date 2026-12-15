@@ -13,10 +13,6 @@
 
 <body>
 
-<div class="alerta topbar">
-  <span>Uso exclusivo · Todos los derechos reservados</span>
-  
-</div>
 
 <div class="card">
 
