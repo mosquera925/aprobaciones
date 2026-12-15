@@ -17,10 +17,10 @@
  <nav class="nav" aria-label="Navegación principal">
   <button class="active" data-module="home"><span class="ico">▦</span>Inicio</button>
   <button data-module="rogsi"><span class="ico">▤</span>Carta de preaprobación</button>
-  <button data-module="score360"><span class="ico">◉</span>SCORE 360</button>
+  <button data-module="score360"><span class="ico">◉</span>Score 360</button>
   <button data-module="simulador"><span class="ico">＄</span>Simulador de crédito</button>
   <button data-module="entregas"><span class="ico">▣</span>Documento de entrega</button>
-  <button data-module="citas"><span class="ico">▣</span>CITAS</button>
+  <button data-module="citas"><span class="ico">▣</span>Citas</button>
  </nav>
  <div class="sidebar-foot">CENTRO DE GESTIÓN<br>Plataforma PHP · MySQL</div>
 </aside>
