@@ -8,18 +8,22 @@ require_login();
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Módulo de Citas</title>
+<title>Generador de Citas</title>
+
+<!-- Librería para generar PDF -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
 
 <style>
 :root {
-    --primary: #8f342b;
-    --primary-dark: #6f2825;
+    --primary: #b43d35;
+    --primary-dark: #922f29;
+    --green: #698b76;
+    --gold: #d5a83d;
     --background: #f5f6fa;
     --white: #fff;
     --text: #30343b;
     --muted: #777;
     --border: #e5e7eb;
-    --danger: #c0392b;
 }
 
 * {
@@ -35,34 +39,28 @@ body {
 }
 
 .container {
-    max-width: 1100px;
+    max-width: 850px;
     margin: auto;
 }
 
 .header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 15px;
-    flex-wrap: wrap;
     margin-bottom: 25px;
 }
 
 .header h1 {
     margin: 0;
-    font-size: 27px;
+    font-size: 25px;
 }
 
 .header p {
     color: var(--muted);
-    margin-bottom: 0;
+    font-size: 14px;
 }
 
 .card {
-    background: var(--white);
-    border-radius: 12px;
+    background: white;
     padding: 25px;
-    margin-bottom: 25px;
+    border-radius: 12px;
     box-shadow: 0 3px 15px rgba(0,0,0,.05);
 }
 
@@ -74,7 +72,7 @@ body {
 .form-grid {
     display: grid;
     grid-template-columns: repeat(2, 1fr);
-    gap: 17px;
+    gap: 18px;
 }
 
 .field {
@@ -83,16 +81,12 @@ body {
     gap: 7px;
 }
 
-.field.full {
-    grid-column: 1 / -1;
-}
-
 label {
     font-size: 13px;
     font-weight: bold;
 }
 
-input, textarea {
+input {
     width: 100%;
     padding: 12px;
     border: 1px solid var(--border);
@@ -101,21 +95,23 @@ input, textarea {
     outline: none;
 }
 
-input:focus, textarea:focus {
+input:focus {
     border-color: var(--primary);
 }
 
-textarea {
-    resize: vertical;
-    min-height: 80px;
+.actions {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 22px;
 }
 
 button {
     border: none;
     border-radius: 7px;
-    padding: 11px 17px;
+    padding: 13px 20px;
     cursor: pointer;
     font-weight: bold;
+    font-size: 14px;
 }
 
 .btn-primary {
@@ -127,251 +123,547 @@ button {
     background: var(--primary-dark);
 }
 
-.btn-delete {
-    background: #fdebea;
-    color: var(--danger);
+.btn-primary:disabled {
+    opacity: .6;
+    cursor: wait;
 }
 
-.actions {
-    margin-top: 20px;
+/* COMPROBANTE */
+
+#comprobante {
+    position: fixed;
+    left: -10000px;
+    top: 0;
+    width: 700px;
+    background: white;
+    color: #303030;
+    font-family: Arial, sans-serif;
+    overflow: hidden;
+}
+
+.barra {
+    height: 24px;
     display: flex;
-    justify-content: flex-end;
+    background: var(--primary);
 }
 
-.table-container {
-    overflow-x: auto;
+.barra span:nth-child(1) {
+    width: 46%;
+    background: #b43d35;
 }
 
-table {
-    width: 100%;
-    border-collapse: collapse;
-    min-width: 650px;
+.barra span:nth-child(2) {
+    width: 24%;
+    background: #698b76;
 }
 
-th, td {
-    text-align: left;
-    padding: 13px;
-    border-bottom: 1px solid var(--border);
+.barra span:nth-child(3) {
+    width: 12%;
+    background: #d5a83d;
+}
+
+.barra span:nth-child(4) {
+    flex: 1;
+    background: #b43d35;
+}
+
+.ticket-header {
+    text-align: center;
+    padding: 30px 20px 20px;
+}
+
+.avatar {
+    width: 75px;
+    height: 75px;
+    border: 2px solid #e9eeee;
+    border-radius: 50%;
+    margin: 0 auto 15px;
+    background: #f2f7fa;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 43px;
+}
+
+.ticket-header h1 {
+    color: #ae3933;
+    font-size: 29px;
+    font-weight: 900;
+    margin: 10px 0 8px;
+}
+
+.ticket-header h3 {
+    color: #92342e;
     font-size: 13px;
+    letter-spacing: 1.5px;
+    margin: 0 0 20px;
 }
 
-th {
-    background: #fafafa;
+.codigo {
+    display: inline-block;
+    background: #b43d35;
+    color: white;
+    padding: 11px 24px;
+    border-radius: 4px;
+    font-weight: bold;
+    font-size: 17px;
+    letter-spacing: 1px;
+}
+
+.ticket-body {
+    padding: 0 38px 25px;
+}
+
+.dato {
+    border: 1px solid #e1e1e1;
+    border-left: 5px solid #698b76;
+    border-radius: 4px;
+    padding: 15px 17px;
+    margin-bottom: 11px;
+    min-height: 69px;
+    background: #fcfcfc;
+}
+
+.dato small {
+    display: block;
+    font-size: 12px;
+    color: #a33b34;
+    font-weight: bold;
+    margin-bottom: 8px;
+    letter-spacing: .4px;
+}
+
+.dato strong {
+    display: block;
+    font-size: 16px;
+    color: #252525;
+}
+
+.aviso {
+    margin-top: 16px;
+    padding: 15px;
+    background: #fffaf0;
+    border-left: 5px solid #d5a83d;
+    font-size: 12px;
+    line-height: 1.5;
+    font-weight: bold;
+    color: #55503e;
+}
+
+.asesor {
+    background: #f1f7f3;
+    border: 1px solid #e0e8e1;
+    border-radius: 3px;
+    margin-top: 14px;
+    padding: 27px 15px 20px;
+    text-align: center;
+    min-height: 240px;
+}
+
+.asesor-icon {
+    font-size: 82px;
+    margin-bottom: 10px;
+}
+
+.asesor p {
+    font-size: 13px;
+    margin: 5px 0 25px;
+    color: #444;
+}
+
+.asesor h2 {
+    color: #164d85;
+    font-size: 19px;
+    margin: 0;
+    font-weight: 900;
+}
+
+.ubicacion {
+    margin-top: 18px;
+    padding: 20px 15px;
+    background: #fafaf9;
+    border: 1px solid #eeeeee;
+    text-align: center;
+}
+
+.ubicacion h3 {
+    color: #a43b34;
+    font-size: 14px;
+    margin: 0 0 12px;
+}
+
+.ubicacion p {
+    font-size: 13px;
+    font-weight: bold;
+    color: #555;
+    margin: 0 0 20px;
+}
+
+.ubicacion strong {
+    font-size: 13px;
     color: #555;
 }
 
-.empty {
+.estado {
     text-align: center;
-    color: var(--muted);
-    padding: 25px;
+    padding: 17px;
 }
 
-.counter {
-    background: #f7eeee;
-    color: var(--primary);
-    padding: 7px 12px;
-    border-radius: 20px;
-    font-size: 13px;
+.estado span {
+    display: inline-block;
+    padding: 11px 22px;
+    background: #edf5ef;
+    border: 1px solid #dce9df;
+    border-radius: 4px;
+    color: #60816a;
     font-weight: bold;
+    font-size: 13px;
 }
 
-@media(max-width: 650px) {
+.ticket-footer {
+    text-align: center;
+}
+
+.ticket-footer .mensaje {
+    background: #b43d35;
+    color: white;
+    padding: 15px;
+    font-size: 12px;
+    font-weight: bold;
+    border-top: 1px solid #eee;
+    border-bottom: 1px solid #eee;
+}
+
+.ticket-footer .gracias {
+    padding: 17px;
+    color: #999;
+    font-size: 12px;
+}
+
+@media(max-width: 600px) {
     body {
         padding: 14px;
+    }
+
+    .card {
+        padding: 18px;
     }
 
     .form-grid {
         grid-template-columns: 1fr;
     }
 
-    .field.full {
-        grid-column: auto;
-    }
-
-    .card {
-        padding: 17px;
+    .actions button {
+        width: 100%;
     }
 }
 </style>
 </head>
 
 <body>
+
 <div class="container">
 
     <header class="header">
-        <div>
-            <h1>Gestión de Citas</h1>
-            <p>Registro y administración de citas</p>
-        </div>
-        <span class="counter" id="totalCitas">0 citas</span>
+        <h1>Gestión de Citas</h1>
+        <p>Generación y descarga de comprobantes de citas.</p>
     </header>
 
     <section class="card">
-        <h2>Registrar nueva cita</h2>
+
+        <h2>Generar comprobante de cita</h2>
 
         <form id="formCita">
+
             <div class="form-grid">
 
                 <div class="field">
                     <label for="cliente">Nombre del cliente</label>
-                    <input type="text" id="cliente" required>
-                </div>
-
-                <div class="field">
-                    <label for="cedula">Cédula</label>
-                    <input type="text" id="cedula" maxlength="13" required>
-                </div>
-
-                <div class="field">
-                    <label for="telefono">Teléfono</label>
-                    <input type="tel" id="telefono" required>
+                    <input
+                        type="text"
+                        id="cliente"
+                        placeholder="Ingrese el nombre del cliente"
+                        maxlength="100"
+                        required
+                    >
                 </div>
 
                 <div class="field">
                     <label for="asesor">Asesor responsable</label>
-                    <input type="text" id="asesor" required>
+                    <input
+                        type="text"
+                        id="asesor"
+                        placeholder="Nombre del asesor"
+                        maxlength="100"
+                        required
+                    >
                 </div>
 
                 <div class="field">
-                    <label for="fecha">Fecha de la cita</label>
+                    <label for="fecha">Fecha de atención</label>
                     <input type="date" id="fecha" required>
                 </div>
 
                 <div class="field">
-                    <label for="hora">Hora de la cita</label>
+                    <label for="hora">Hora programada</label>
                     <input type="time" id="hora" required>
-                </div>
-
-                <div class="field full">
-                    <label for="motivo">Motivo de la cita</label>
-                    <textarea id="motivo" placeholder="Escriba el motivo de la cita..."></textarea>
                 </div>
 
             </div>
 
             <div class="actions">
-                <button type="submit" class="btn-primary">
-                    Guardar cita
+                <button type="submit" class="btn-primary" id="btnDescargar">
+                    ↓ Descargar comprobante PDF
                 </button>
             </div>
+
         </form>
-    </section>
 
-    <section class="card">
-        <h2>Citas registradas</h2>
-
-        <div class="table-container">
-            <table>
-                <thead>
-                    <tr>
-                        <th>Cliente</th>
-                        <th>Cédula</th>
-                        <th>Asesor</th>
-                        <th>Fecha</th>
-                        <th>Hora</th>
-                        <th>Acciones</th>
-                    </tr>
-                </thead>
-                <tbody id="listaCitas"></tbody>
-            </table>
-        </div>
     </section>
 
 </div>
 
+<!-- DOCUMENTO QUE SE CONVIERTE EN PDF -->
+
+<div id="comprobante">
+
+    <div class="barra">
+        <span></span>
+        <span></span>
+        <span></span>
+        <span></span>
+    </div>
+
+    <div class="ticket-header">
+
+        <div class="avatar">👨🏻‍💼</div>
+
+        <h1>CONFIRMACIÓN DE CITA</h1>
+
+        <h3>SISTEMA NACIONAL DE AGENDAMIENTO</h3>
+
+        <div class="codigo" id="pdfCodigo">
+            CÓDIGO: CT-0000
+        </div>
+
+    </div>
+
+    <div class="ticket-body">
+
+        <div class="dato">
+            <small>👤 CLIENTE</small>
+            <strong id="pdfCliente"></strong>
+        </div>
+
+        <div class="dato">
+            <small>🗓 FECHA DE ATENCIÓN</small>
+            <strong id="pdfFecha"></strong>
+        </div>
+
+        <div class="dato">
+            <small>◷ HORA PROGRAMADA</small>
+            <strong id="pdfHora"></strong>
+        </div>
+
+        <div class="aviso">
+            ⚠️ PROCURE SER PUNTUAL Y PRESENTAR TODOS LOS REQUISITOS
+            SOLICITADOS PARA EVITAR RETRASOS EN SU ATENCIÓN.
+        </div>
+
+        <div class="asesor">
+
+            <div class="asesor-icon">👨🏻‍💻</div>
+
+            <p>COORDINADOR(A) EN PLANIFICACIÓN Y GESTIÓN FINANCIERA</p>
+
+            <h2 id="pdfAsesor"></h2>
+
+        </div>
+
+    </div>
+
+    <div class="ubicacion">
+
+        <h3>📍 UBICACIÓN</h3>
+
+        <p>
+            Avenida Huayna Cápac &amp; Av. González Suárez - Cuenca - Ecuador
+        </p>
+
+        <strong>Cuenca Centro</strong>
+
+    </div>
+
+    <div class="estado">
+        <span>✔ CITA AGENDADA</span>
+    </div>
+
+    <div class="ticket-footer">
+
+        <div class="barra">
+            <span></span>
+            <span></span>
+            <span></span>
+            <span></span>
+        </div>
+
+        <div class="mensaje">
+            PRESENTE ESTE COMPROBANTE EL DÍA DE SU CITA
+        </div>
+
+        <div class="gracias">
+            Gracias por confiar en nosotros
+        </div>
+
+    </div>
+
+</div>
+
 <script>
-const STORAGE_KEY = 'aprobaciones_citas';
-
 const formulario = document.getElementById('formCita');
-const lista = document.getElementById('listaCitas');
-const total = document.getElementById('totalCitas');
+const boton = document.getElementById('btnDescargar');
 
-let citas = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
-
-function guardarLocal() {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(citas));
+function generarCodigo() {
+    const numero = Math.floor(1000 + Math.random() * 9000);
+    return 'CT-' + numero;
 }
 
-function renderizarCitas() {
-    lista.innerHTML = '';
+function fechaEnEspanol(fecha) {
+    const partes = fecha.split('-');
 
-    total.textContent = `${citas.length} ${citas.length === 1 ? 'cita' : 'citas'}`;
+    const fechaLocal = new Date(
+        Number(partes[0]),
+        Number(partes[1]) - 1,
+        Number(partes[2])
+    );
 
-    if (citas.length === 0) {
-        lista.innerHTML = `
-            <tr>
-                <td colspan="6" class="empty">
-                    No existen citas registradas.
-                </td>
-            </tr>
-        `;
+    return fechaLocal.toLocaleDateString('es-EC', {
+        weekday: 'long',
+        day: 'numeric',
+        month: 'long',
+        year: 'numeric'
+    }).toUpperCase();
+}
+
+function horaEnFormato12(hora) {
+    const [horas, minutos] = hora.split(':').map(Number);
+
+    const periodo = horas >= 12 ? 'PM' : 'AM';
+    const hora12 = horas % 12 || 12;
+
+    return hora12 + ':' +
+        String(minutos).padStart(2, '0') +
+        ':00 ' + periodo;
+}
+
+function nombreArchivo(nombre, codigo) {
+
+    const nombreLimpio = nombre
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/[^a-zA-Z0-9]+/g, '_')
+        .replace(/^_+|_+$/g, '');
+
+    return 'Cita_' + nombreLimpio + '_' + codigo + '.pdf';
+}
+
+formulario.addEventListener('submit', async function(e) {
+
+    e.preventDefault();
+
+    if (!formulario.reportValidity()) return;
+
+    if (typeof html2pdf === 'undefined') {
+        alert('No se pudo cargar el generador PDF. Compruebe su conexión a Internet.');
         return;
     }
 
-    citas.forEach(cita => {
-        const fila = document.createElement('tr');
+    const cliente = document.getElementById('cliente').value.trim();
+    const asesor = document.getElementById('asesor').value.trim();
+    const fecha = document.getElementById('fecha').value;
+    const hora = document.getElementById('hora').value;
 
-        const valores = [
-            cita.cliente,
-            cita.cedula,
-            cita.asesor,
-            cita.fecha,
-            cita.hora
-        ];
+    if (!cliente || !asesor || !fecha || !hora) {
+        alert('Complete todos los campos.');
+        return;
+    }
 
-        valores.forEach(valor => {
-            const celda = document.createElement('td');
-            celda.textContent = valor || '';
-            fila.appendChild(celda);
-        });
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(fecha) ||
+        !/^\d{2}:\d{2}$/.test(hora)) {
+        alert('La fecha o la hora no son válidas.');
+        return;
+    }
 
-        const acciones = document.createElement('td');
-        const boton = document.createElement('button');
+    const codigo = generarCodigo();
 
-        boton.textContent = 'Eliminar';
-        boton.className = 'btn-delete';
-        boton.type = 'button';
-        boton.addEventListener('click', () => eliminarCita(cita.id));
+    // Colocar datos directamente en el comprobante.
+    document.getElementById('pdfCodigo').textContent =
+        'CÓDIGO: ' + codigo;
 
-        acciones.appendChild(boton);
-        fila.appendChild(acciones);
+    document.getElementById('pdfCliente').textContent =
+        cliente.toUpperCase();
 
-        lista.appendChild(fila);
-    });
-}
+    document.getElementById('pdfAsesor').textContent =
+        asesor.toUpperCase();
 
-formulario.addEventListener('submit', function(e) {
-    e.preventDefault();
+    document.getElementById('pdfFecha').textContent =
+        fechaEnEspanol(fecha);
 
-    const cita = {
-        id: Date.now().toString(),
-        cliente: document.getElementById('cliente').value.trim(),
-        cedula: document.getElementById('cedula').value.trim(),
-        telefono: document.getElementById('telefono').value.trim(),
-        asesor: document.getElementById('asesor').value.trim(),
-        fecha: document.getElementById('fecha').value,
-        hora: document.getElementById('hora').value,
-        motivo: document.getElementById('motivo').value.trim()
-    };
+    document.getElementById('pdfHora').textContent =
+        horaEnFormato12(hora);
 
-    citas.push(cita);
-    guardarLocal();
-    renderizarCitas();
+    boton.disabled = true;
+    boton.textContent = 'Generando PDF...';
 
-    formulario.reset();
-    alert('La cita se registró correctamente.');
+    try {
+
+        const elemento = document.getElementById('comprobante');
+
+        const opciones = {
+            margin: 0,
+            filename: nombreArchivo(cliente, codigo),
+
+            image: {
+                type: 'jpeg',
+                quality: 0.98
+            },
+
+            html2canvas: {
+                scale: 2,
+                useCORS: true,
+                backgroundColor: '#ffffff',
+                logging: false
+            },
+
+            jsPDF: {
+                unit: 'px',
+                format: [700, 1160],
+                orientation: 'portrait'
+            },
+
+            pagebreak: {
+                mode: ['avoid-all']
+            }
+        };
+
+        await html2pdf()
+            .set(opciones)
+            .from(elemento)
+            .save();
+
+    } catch (error) {
+
+        console.error(error);
+        alert('No se pudo generar el comprobante PDF.');
+
+    } finally {
+
+        boton.disabled = false;
+        boton.textContent = '↓ Descargar comprobante PDF';
+
+    }
+
 });
-
-function eliminarCita(id) {
-    if (!confirm('¿Desea eliminar esta cita?')) return;
-
-    citas = citas.filter(cita => cita.id !== id);
-
-    guardarLocal();
-    renderizarCitas();
-}
-
-renderizarCitas();
 </script>
 
 </body>
