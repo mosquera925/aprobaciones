@@ -20,6 +20,7 @@
   <button data-module="score360"><span class="ico">◉</span>SCORE 360</button>
   <button data-module="simulador"><span class="ico">＄</span>Simulador de crédito</button>
   <button data-module="entregas"><span class="ico">▣</span>Documento de entrega</button>
+  <button data-module="citas"><span class="ico">▣</span>CITAS</button>
  </nav>
  <div class="sidebar-foot">CENTRO DE GESTIÓN<br>Plataforma PHP · MySQL</div>
 </aside>
@@ -31,12 +32,13 @@
    <button class="tile" data-open="score360"><span class="tile-ico">◉</span><strong>SCORE 360</strong><small>Evaluación e informes de inteligencia crediticia</small></button>
    <button class="tile" data-open="simulador"><span class="tile-ico">＄</span><strong>Simulador de Crédito</strong><small>Cuotas, intereses y tabla de amortización</small></button>
    <button class="tile" data-open="entregas"><span class="tile-ico">▣</span><strong>Documento de entrega</strong><small>Generación de documentos PDF</small></button>
+   <button class="tile" data-open="citas"><span class="tile-ico">▣</span><strong>CITAS</strong><small>Gestión de citas y agenda</small></button>    
   </div></div>
   <iframe id="moduleFrame" title="Módulo de trabajo" loading="lazy" hidden></iframe>
  </section>
 </main></div>
 <script>
-const modules={home:{title:'Panel de inicio',url:null},rogsi:{title:'Carta de preaprobación',url:'rogsi.php'},score360:{title:'SCORE 360 · Inteligencia crediticia',url:'modules/score360/index.php'},simulador:{title:'Simulador de Crédito',url:'modules/simulador/index.php'},entregas:{title:'Documento de entrega',url:'modules/entregas/index.php'}};
+const modules={home:{title:'Panel de inicio',url:null},rogsi:{title:'Carta de preaprobación',url:'rogsi.php'},score360:{title:'SCORE 360 · Inteligencia crediticia',url:'modules/score360/index.php'},simulador:{title:'Simulador de Crédito',url:'modules/simulador/index.php'},entregas:{title:'Documento de entrega',url:'modules/entregas/index.php'},citas:{title:'Gestión de Citas',url:'modules/citas/index.php'}};
 const frame=document.getElementById('moduleFrame'),home=document.getElementById('homePanel'),title=document.getElementById('pageTitle'),sidebar=document.getElementById('sidebar');
 function openModule(key){const item=modules[key];if(!item)return;title.textContent=item.title;document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.module===key));if(item.url){home.hidden=true;frame.hidden=false;if(frame.src!==new URL(item.url,location.href).href)frame.src=item.url;}else{frame.hidden=true;home.hidden=false;}sidebar.classList.remove('open');}
 document.querySelectorAll('[data-module]').forEach(b=>b.addEventListener('click',()=>openModule(b.dataset.module)));
