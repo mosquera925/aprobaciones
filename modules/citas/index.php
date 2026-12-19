@@ -80,8 +80,7 @@ button {
 <body>
 <div class="container">
     <header class="header">
-        <h1>Gestión de Citas</h1>
-        <p>Complete los datos y descargue el comprobante en formato PNG.</p>
+        <p>Complete los datos</p>
     </header>
 
     <section class="card">

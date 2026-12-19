@@ -27,11 +27,11 @@
  <header class="topbar"><div style="display:flex;align-items:center;gap:12px"><button class="mobile-toggle" id="mobileToggle" aria-label="Abrir menú">☰</button><h1 id="pageTitle">Panel de inicio</h1></div><div class="topbar-right"><span class="user-name"><?=e(current_user()['full_name'])?> · <?=e(current_user()['role'])?></span><div class="avatar"><?=e(strtoupper(substr(current_user()['full_name'],0,1)))?></div><?php if(current_user()['role']==='admin'): ?><a class="logout" href="/users.php">Administrar usuarios</a><?php endif; ?><a class="logout" href="/logout.php">Cerrar sesión</a></div></header>
  <section class="workspace" id="workspace">
   <div class="welcome" id="homePanel"><h2>Bienvenido al Centro de Gestión</h2><p>Selecciona una herramienta desde el panel de navegación para trabajar sin salir de esta plataforma.</p><div class="tiles">
-   <button class="tile" data-open="rogsi"><span class="tile-ico">▤</span><strong>Carta de preaprobación</strong><small>Cartas de preaprobación y gestión de usuarios</small></button>
-   <button class="tile" data-open="score360"><span class="tile-ico">◉</span><strong>Score 360</strong><small>Evaluación e informes de inteligencia crediticia</small></button>
-   <button class="tile" data-open="simulador"><span class="tile-ico">＄</span><strong>Simulador de Crédito</strong><small>Cuotas, intereses y tabla de amortización</small></button>
-   <button class="tile" data-open="entregas"><span class="tile-ico">▣</span><strong>Documento de entrega</strong><small>Generación de documentos PDF</small></button>
-   <button class="tile" data-open="citas"><span class="tile-ico">▣</span><strong>Citas</strong><small>Gestión de citas y agenda</small></button>    
+   <button class="tile" data-open="rogsi"><span class="tile-ico"></span><strong>Carta de preaprobación</strong><small>Cartas de preaprobación y gestión de usuarios</small></button>
+   <button class="tile" data-open="score360"><span class="tile-ico"></span><strong>Score 360</strong><small>Evaluación e informes de inteligencia crediticia</small></button>
+   <button class="tile" data-open="simulador"><span class="tile-ico"></span><strong>Simulador de Crédito</strong><small>Cuotas, intereses y tabla de amortización</small></button>
+   <button class="tile" data-open="entregas"><span class="tile-ico"></span><strong>Documento de entrega</strong><small>Generación de documentos PDF</small></button>
+   <button class="tile" data-open="citas"><span class="tile-ico"></span><strong>Citas</strong><small>Gestión de citas y agenda</small></button>    
   </div></div>
   <iframe id="moduleFrame" title="Módulo de trabajo" loading="lazy" hidden></iframe>
  </section>
