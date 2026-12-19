@@ -16,10 +16,7 @@
 
 <div class="card">
 
-<div class="header">
-<h1>CARTA DE PREAPROBACIÓN</h1>
-<!--<p>Sistema profesional de generación de documentos financieros</p>-->
-</div>
+
 
 <div class="contenido">
 
